@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo-first build: Image Dental Clinic, Sha Tin. Robossist</title>
+<!-- Type pairing: Fraunces (display serif) over Inter (text sans). Palette: DESIGN.md tokens only. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#1c1a15; --body:#44413a; --muted:#6f6a5e;
+    --accent:#0d7a5f; --accent-text:#0a6a51; --accent-deep:#095c47; --accent-tint:#e8f3ee;
+    --warn-text:#7c5c10; --warn-tint:#faf3e0;
+    --line:#e5e0d3; --surface:#ffffff; --surface-muted:#f3efe4;
+    --on-dark:oklch(0.88 0.012 85);        /* neutral scale, secondary text on ink */
+    --on-dark-dim:oklch(0.76 0.016 85);    /* neutral scale, captions on ink */
+    --accent-on-dark:oklch(0.925 0.045 165); /* accent-3, labels on ink */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper); color:var(--body);
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  p{max-width:68ch}
+  a{color:var(--accent-text)}
+  .label{
+    font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);
+  }
+  .label.warn{color:var(--warn-text)}
+  h1{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-weight:600;color:var(--ink);
+     font-size:clamp(2.5rem,6vw,3.5rem);line-height:1.05;letter-spacing:-0.01em}
+  h2{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-weight:600;color:var(--ink);
+     font-size:clamp(1.75rem,4vw,2.25rem);line-height:1.12}
+  h3{font-size:1.25rem;line-height:1.3;font-weight:700;color:var(--ink)}
+  section{padding:72px 0}
+  a:focus-visible, button:focus-visible, summary:focus-visible{
+    outline:2px solid var(--accent-text);outline-offset:2px;border-radius:4px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(250,248,243,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+  .brand{font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--ink);white-space:nowrap}
+  .brand span{color:var(--accent)}
+  .topnav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{font-size:.875rem;font-weight:600;color:var(--body);text-decoration:none;white-space:nowrap;
+    transition:color .2s ease}
+  .topnav a:hover{color:var(--accent-deep)}
+
+  /* hero */
+  .hero{padding:52px 0 64px}
+  .statusrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+  .chip{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;border:1px solid var(--warn-text);color:var(--warn-text);background:var(--warn-tint)}
+  .statusmeta{font-size:.875rem;color:var(--muted)}
+  .lede{font-size:1.25rem;line-height:1.55;color:var(--body);max-width:60ch;margin-top:18px}
+  .hero-cta{margin-top:26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:1rem;
+    padding:13px 24px;border-radius:999px;text-decoration:none;border:1px solid var(--accent);
+    transition:background .2s ease, transform .15s ease}
+  .btn:hover{background:var(--accent-deep)}
+  .btn:active{transform:scale(.97)}
+  .quietlink{font-weight:600;font-size:.95rem}
+
+  /* the count: hero focal point */
+  .countband{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    padding:32px 34px;box-shadow:0 1px 2px rgba(28,26,21,.05),0 12px 32px rgba(28,26,21,.05)}
+  .countband .label{margin-bottom:18px}
+  .figures{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .fig .num{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:clamp(2.6rem,6vw,3.6rem);
+    font-weight:700;color:var(--ink);line-height:1}
+  .fig.hot .num{color:var(--accent-deep)}
+  .fig .cap{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:9px}
+  .moneyline{margin-top:28px;padding-top:24px;border-top:1px solid var(--line);
+    display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+  .moneyline .amt{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:clamp(1.7rem,3.6vw,2.3rem);
+    font-weight:700;color:var(--accent-deep);line-height:1.1;white-space:nowrap}
+  .moneyline p{font-size:1.05rem;color:var(--body);max-width:44ch}
+  .moneyline p strong{color:var(--ink)}
+  .countnote{margin-top:16px;font-size:.875rem;color:var(--muted)}
+
+  /* muted band section */
+  .band{background:var(--surface-muted)}
+  .sechead{max-width:68ch}
+  .sechead p{margin-top:12px}
+
+  /* demo layout: phone + side notes */
+  .demogrid{display:grid;grid-template-columns:430px 1fr;gap:40px;margin-top:36px;align-items:start}
+  .phonecol{max-width:430px}
+  .replaybar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .replaybar .rb-label{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .rbtn{font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer;
+    transition:background .2s ease,border-color .2s ease,transform .15s ease}
+  .rbtn:hover{background:var(--accent-tint);border-color:var(--accent)}
+  .rbtn:active{transform:scale(.97)}
+  .rbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .rbtn[disabled]{opacity:.45;cursor:default}
+  .phone{background:var(--surface);border:1px solid var(--line);border-radius:30px;overflow:hidden;
+    box-shadow:0 2px 4px rgba(28,26,21,.05),0 18px 44px rgba(28,26,21,.09)}
+  .phonehead{background:var(--accent-deep);color:#fff;padding:16px 20px}
+  .phonehead .pname{font-weight:700;font-size:1.02rem;line-height:1.3}
+  .phonehead .psub{font-size:.85rem;color:oklch(0.975 0.015 165);margin-top:2px}
+  .chat{background:var(--surface-muted);padding:20px 16px 24px;display:flex;flex-direction:column;gap:8px}
+  .daypill{align-self:center;font-size:.8rem;font-weight:700;color:var(--body);
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:10px 0 6px}
+  .daypill:first-child{margin-top:0}
+  .msg{max-width:85%;padding:10px 14px 8px;border-radius:14px;font-size:.98rem;line-height:1.5;white-space:pre-wrap;
+    box-shadow:0 1px 1px rgba(28,26,21,.06)}
+  .msg .bmeta{display:block;font-size:.8125rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .msg .btime{display:block;text-align:right;font-size:.8125rem;color:var(--muted);margin-top:3px}
+  .msg.cust{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px}
+  .msg.clinic{align-self:flex-end;background:var(--accent-tint);color:var(--ink);border-bottom-right-radius:4px}
+  .msg.clinic .btime{color:var(--accent-deep)}
+  .msg.anim{animation:msgin .35s ease-out both}
+  @keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .thread[hidden]{display:none}
+  .sidenotes{display:flex;flex-direction:column;gap:30px;padding-top:6px}
+  .sidenote h3{font-size:1.08rem;margin-bottom:6px}
+  .sidenote p{font-size:.98rem}
+  .sidenote .k{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:1.6rem;font-weight:700;
+    color:var(--accent);line-height:1;display:block;margin-bottom:8px}
+
+  /* run log expander */
+  .logbox{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 28px}
+  .logbox summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:baseline;padding:20px 0;flex-wrap:wrap}
+  .logbox summary::-webkit-details-marker{display:none}
+  .logbox summary .st{font-weight:700;color:var(--ink);font-size:1.05rem}
+  .logbox summary .sc{font-size:.9rem;color:var(--muted)}
+  .logbox summary .sx{margin-left:auto;font-weight:700;color:var(--accent-text);font-size:.95rem;white-space:nowrap}
+  .logbox[open ] summary .sx .open-lbl{display:none}
+  .logbox:not([open ]) summary .sx .close-lbl{display:none}
+  .loggrid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;padding-bottom:14px}
+  .logrow{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.93rem;align-items:baseline}
+  .logtime{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;white-space:nowrap;min-width:74px}
+  .logwhat{color:var(--body)}
+  .logwhat strong{color:var(--ink)}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+  .tag.booked{background:var(--accent-tint);color:var(--accent-deep)}
+  .tag.closed{background:var(--warn-tint);color:var(--warn-text)}
+  .tag.moved{background:var(--surface-muted);color:var(--body)}
+
+  /* the pick: statement + fact grid */
+  .statement{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:clamp(1.5rem,3.4vw,1.9rem);
+    line-height:1.3;color:var(--ink);font-weight:600;max-width:27em;margin-top:14px}
+  .statement em{color:var(--accent-deep);font-style:italic}
+  .factgrid{display:grid;grid-template-columns:1fr 1fr;gap:34px 40px;margin-top:40px}
+  .fact .flabel{font-size:.8rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+  .fact p{font-size:.98rem;margin-top:7px}
+  .fact .src{font-size:.85rem;margin-top:6px}
+  .fact .big{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:1.9rem;font-weight:700;
+    color:var(--accent-deep);line-height:1.1;display:block;margin-top:6px}
+
+  /* trial steps */
+  .trialgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:38px}
+  .tstep .n{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+  .tstep h3{font-size:1.05rem;margin:12px 0 6px}
+  .tstep p{font-size:.95rem}
+
+  /* honest limits */
+  .limitgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin-top:34px}
+  .limit{display:flex;gap:12px}
+  .limit .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:9px}
+  .limit.warn .dot{background:var(--warn-text)}
+  .limit p{font-size:.97rem}
+  .limit strong{color:var(--ink)}
+
+  /* decision */
+  .decision{background:var(--ink);color:var(--paper);border-radius:20px;padding:36px}
+  .decision h2{color:var(--paper)}
+  .decision p{color:var(--on-dark)}
+  .decision .label{color:var(--accent-on-dark)}
+  .pricegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:26px 0}
+  .pricegrid .amt{font-family:"Fraunces",Georgia,"Iowan Old Style",serif;font-size:1.65rem;font-weight:700;color:#fff;line-height:1.15}
+  .pricegrid .cap{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--on-dark-dim);margin-top:7px}
+  .decision .fileline{font-size:.95rem;color:var(--on-dark);background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 20px;margin-top:6px}
+  .decision code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:#fff}
+
+  /* reveal motion */
+  .js .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease-out,transform .55s ease-out}
+  .js .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .demogrid{grid-template-columns:1fr;gap:30px}
+    .phonecol{margin:0 auto;width:100%}
+    .trialgrid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .topnav{display:none}
+    section{padding:48px 0}
+    .hero{padding:36px 0 48px}
+    .countband{padding:24px 22px}
+    .figures{grid-template-columns:1fr 1fr;gap:20px}
+    .moneyline{gap:8px}
+    .factgrid,.limitgrid,.loggrid{grid-template-columns:1fr}
+    .pricegrid{grid-template-columns:1fr 1fr;gap:22px}
+    .decision{padding:26px 22px}
+    .logbox{padding:6px 20px}
+    .msg{max-width:92%}
+    .trialgrid{gap:26px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">ROBOSSIST <span>/</span> DEMO-FIRST</div>
+    <nav class="topnav">
+      <a href="#count">The count</a>
+      <a href="#weekend">The weekend</a>
+      <a href="#pick">The gap</a>
+      <a href="#trial">The trial</a>
+      <a href="#decision">Decision</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO + THE COUNT -->
+  <div class="hero" id="count">
+    <div class="statusrow">
+      <span class="chip">Prepared for Image Dental Clinic</span>
+      <span class="statusmeta">Demo built and run 10 Dec 2026 · Method: Demo-First</span>
+    </div>
+    <h1>Image Dental Clinic does not need a pitch. It needs to see its own WhatsApp, answered.</h1>
+    <p class="lede">I built the rescue flow for this one clinic, on its real services, prices and hours, and ran a simulated weekend through it. This page is the record of that run.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#weekend">See the weekend run</a>
+      <a class="quietlink" href="#decision">Skip to the decision</a>
+    </div>
+
+    <div class="countband reveal">
+      <p class="label">The counted result · Simulated weekend, Sat 12 to Sun 13 Dec 2026</p>
+      <div class="figures">
+        <div class="fig"><div class="num">15</div><div class="cap">Enquiries arrived</div></div>
+        <div class="fig hot"><div class="num">15</div><div class="cap">Answered</div></div>
+        <div class="fig hot"><div class="num">4</div><div class="cap">Booked</div></div>
+        <div class="fig"><div class="num">7</div><div class="cap">Arrived while closed</div></div>
+      </div>
+      <div class="moneyline">
+        <span class="amt">HK$4,400 to 5,300</span>
+        <p>The value of the four bookings at the clinic's own published prices. <strong>Two of the four arrived on Sunday</strong>, while the clinic was closed.</p>
+      </div>
+      <p class="countnote">Every reply landed in under 60 seconds. A fifth patient moved her appointment on Sunday night, handled in the same thread, no phone call and no staff time. The count comes from the engine's own counted sheet, the same sheet a live trial produces.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- THE WEEKEND -->
+<section class="band" id="weekend">
+  <div class="wrap">
+    <div class="sechead reveal">
+      <p class="label">The demo</p>
+      <h2 style="margin-top:12px">One weekend on their WhatsApp</h2>
+      <p>Three threads from the run, exactly as the engine answered them. Unedited replies, on the clinic's real services, prices and hours.</p>
+    </div>
+
+    <div class="demogrid reveal">
+      <div class="phonecol">
+        <div class="replaybar" role="group" aria-label="Replay a thread">
+          <span class="rb-label">Replay</span>
+          <button class="rbtn" type="button" data-replay="all" aria-pressed="true">All three</button>
+          <button class="rbtn" type="button" data-replay="tommy" aria-pressed="false">Tommy</button>
+          <button class="rbtn" type="button" data-replay="emily" aria-pressed="false">Emily</button>
+          <button class="rbtn" type="button" data-replay="grace" aria-pressed="false">Grace</button>
+        </div>
+        <div class="phone">
+          <div class="phonehead">
+            <div class="pname">Image Dental Clinic</div>
+            <div class="psub">WhatsApp 9291 1894 · Sha Tin and Tai Po</div>
+          </div>
+          <div class="chat" id="weekendchat">
+            <div class="daypill">Saturday 12 Dec</div>
+            <div class="thread" data-case="tommy">
+              <div class="msg cust"><span class="bmeta">Tommy Leung · 13:20</span>唔該，我想 book 一個 cleaning，今日下晝3點得唔得？</div>
+              <div class="msg clinic">Hello! Image Dental Clinic, Sha Tin can offer cleaning on Saturday, 12 December 2026 at 2:30 PM or Saturday, 12 December 2026 at 3:00 PM. Which time would you like?<span class="btime">13:20</span></div>
+              <div class="msg cust">The first one<span class="btime">13:24</span></div>
+              <div class="msg clinic">Hello! Your cleaning is confirmed with Image Dental Clinic, Sha Tin for Saturday, 12 December 2026 at 2:30 PM at Room 1609, Tower 2, Grand Central Plaza, Sha Tin. We look forward to seeing you then.<span class="btime">13:24</span></div>
+            </div>
+            <div class="thread" data-case="grace">
+              <div class="msg cust"><span class="bmeta">Grace Ho · 15:32</span>Hi, I have a toothache. Can I book a checkup tomorrow at 10am?</div>
+              <div class="msg clinic">Hello! Image Dental Clinic, Sha Tin is closed on Sunday. The next available times for checkup are Monday, 14 December 2026 at 10:00 AM or Monday, 14 December 2026 at 10:30 AM. Which time would you like?<span class="btime">15:32</span></div>
+            </div>
+            <div class="daypill">Sunday 13 Dec</div>
+            <div class="thread" data-case="emily">
+              <div class="msg cust"><span class="bmeta">Emily Chan · 10:26</span>Hi, can I book a cleaning on Tuesday at 2pm?</div>
+              <div class="msg clinic">Hello! Your cleaning is confirmed with Image Dental Clinic, Sha Tin for Tuesday, 15 December 2026 at 2:00 PM at Room 1609, Tower 2, Grand Central Plaza, Sha Tin. We look forward to seeing you then.<span class="btime">10:26</span></div>
+              <div class="msg cust">Actually, can I reschedule my cleaning to Wednesday at 2pm?<span class="btime">20:30</span></div>
+              <div class="msg clinic">Hello! Your cleaning booking with Image Dental Clinic, Sha Tin is now confirmed for Wednesday, 16 December 2026 at 2:00 PM at Room 1609, Tower 2, Grand Central Plaza, Sha Tin.<span class="btime">20:30</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidenotes">
+        <div class="sidenote">
+          <span class="k">1</span>
+          <h3>The booking, in two languages</h3>
+          <p>This is how Hong Kong patients actually type: Cantonese and English in one line, the time in Cantonese. The engine reads it, offers the two nearest real slots, and confirms the pick four minutes later. No staff member touched it.</p>
+        </div>
+        <div class="sidenote">
+          <span class="k">2</span>
+          <h3>A toothache, rescued into Monday</h3>
+          <p>Grace asked for the one day the clinic never opens. Today that thread gets silence until Monday, or a "we are closed". In the run it became two concrete Monday options while her intent was still warm.</p>
+        </div>
+        <div class="sidenote">
+          <span class="k">3</span>
+          <h3>Booked on Sunday, moved on Sunday</h3>
+          <p>Both of Emily's messages arrived on a closed day. The booking existed before any staff member saw the thread, and the evening move cost nobody a phone call.</p>
+        </div>
+      </div>
+    </div>
+
+    <details class="logbox reveal">
+      <summary>
+        <span class="st">Check the count</span>
+        <span class="sc">All fifteen enquiries from the simulated weekend, in order.</span>
+        <span class="sx"><span class="open-lbl">Show all 15</span><span class="close-lbl">Hide</span></span>
+      </summary>
+      <div class="loggrid">
+        <div class="logrow"><span class="logtime">Sat 09:12</span><span class="logwhat"><strong>Karen Cheung</strong> · whitening price ask · answered with the published price<span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sat 10:05</span><span class="logwhat"><strong>Marcus Wu</strong> · checkup, today 11:30am<span class="tag booked">Booked</span></span></div>
+        <div class="logrow"><span class="logtime">Sat 11:47</span><span class="logwhat"><strong>Priya Nair</strong> · “do you open on Sunday?” · answered: closed Sundays, booking offered</span></div>
+        <div class="logrow"><span class="logtime">Sat 12:05</span><span class="logwhat"><strong>Henry Kwok</strong> · full price list · answered from the published list</span></div>
+        <div class="logrow"><span class="logtime">Sat 13:20</span><span class="logwhat"><strong>Tommy Leung</strong> · cleaning, in Cantonese and English · offered 2:30pm or 3:00pm</span></div>
+        <div class="logrow"><span class="logtime">Sat 13:24</span><span class="logwhat"><strong>Tommy Leung</strong> · “the first one”<span class="tag booked">Booked 2:30pm</span></span></div>
+        <div class="logrow"><span class="logtime">Sat 15:32</span><span class="logwhat"><strong>Grace Ho</strong> · toothache, checkup asked for Sunday · offered Monday 10:00 or 10:30am</span></div>
+        <div class="logrow"><span class="logtime">Sat 17:05</span><span class="logwhat"><strong>Daniel Choi</strong> · implant price ask · answered: from HK$20,000, as published</span></div>
+        <div class="logrow"><span class="logtime">Sat 18:20</span><span class="logwhat"><strong>Mandy Tsang</strong> · cleaning Monday 9:00am, before opening · offered 10:00 or 10:30am</span></div>
+        <div class="logrow"><span class="logtime">Sat 21:40</span><span class="logwhat"><strong>Jason Lam</strong> · location and hours · answered with the address<span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sun 10:26</span><span class="logwhat"><strong>Emily Chan</strong> · cleaning, Tuesday 2:00pm<span class="tag booked">Booked</span><span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sun 13:15</span><span class="logwhat"><strong>Kevin Yip</strong> · implant price ask, in Cantonese and English · answered<span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sun 16:40</span><span class="logwhat"><strong>Sarah Wong</strong> · whitening, Saturday 11:00am<span class="tag booked">Booked</span><span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sun 20:30</span><span class="logwhat"><strong>Emily Chan</strong> · reschedule cleaning to Wednesday 2:00pm<span class="tag moved">Moved</span><span class="tag closed">While closed</span></span></div>
+        <div class="logrow"><span class="logtime">Sun 21:22</span><span class="logwhat"><strong>Fiona Lau</strong> · orthodontic consultation price ask · answered HK$2,000<span class="tag closed">While closed</span></span></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <!-- THE PICK -->
+  <section id="pick" class="reveal">
+    <p class="label">The gap</p>
+    <p class="statement">One WhatsApp number is the front door for two clinics, and nobody is staffing it after 7pm, or on Sundays at all. <em>Every unanswered message there is a patient who books somewhere else.</em></p>
+    <div class="factgrid">
+      <div class="fact">
+        <p class="flabel">WhatsApp is the front door</p>
+        <p>A WhatsApp button linking to wa.me/85292911894 sits on every page. Under the price list: “Please call or WhatsApp our clinic if you have any questions about treatment fees.”</p>
+        <p class="src"><a href="https://imagedentalhk.com/en/price">imagedentalhk.com/en/price</a></p>
+      </div>
+      <div class="fact">
+        <p class="flabel">No booking engine</p>
+        <p>Every “Book Now” control on the site is a telephone link. The clinic is appointment-only, so booking means a person reads the thread. The WhatsApp inbox is the booking desk.</p>
+        <p class="src"><a href="https://imagedentalhk.com/">imagedentalhk.com</a></p>
+      </div>
+      <div class="fact">
+        <p class="flabel">Hours leave a long silence</p>
+        <p>Mon to Sat, 10:00 to 19:00. Sundays and public holidays closed. Since 25 Nov 2026, Thursdays are appointment-only at both branches.</p>
+        <p class="src"><a href="https://imagedentalhk.com/">imagedentalhk.com</a> (locations and news)</p>
+      </div>
+      <div class="fact">
+        <p class="flabel">The stakes per message</p>
+        <span class="big">HK$20,000</span>
+        <p>An implant starts there. Clear aligners start at HK$26,000, a whitening at HK$3,000. One enquiry answered after hours can be the patient who books it.</p>
+        <p class="src"><a href="https://imagedentalhk.com/en/price">imagedentalhk.com/en/price</a></p>
+      </div>
+      <div class="fact">
+        <p class="flabel">Prices published in full</p>
+        <p>Checkup HK$200. Cleaning HK$600 to 800. Filling HK$800 to 1,000. Whitening HK$3,000 to 3,500. Orthodontic consultation HK$2,000. The demo quotes their list, not estimates.</p>
+        <p class="src"><a href="https://imagedentalhk.com/en/price">imagedentalhk.com/en/price</a></p>
+      </div>
+      <div class="fact">
+        <p class="flabel">A real, licensed practice</p>
+        <p>Sha Tin (Room 1609, Tower 2, Grand Central Plaza) and Tai Po (Shop 67A, 1/F, Fortune Plaza) share the one number. Both branches licensed under the new clinic rules, three named dentists.</p>
+        <p class="src"><a href="https://imagedentalhk.com/">imagedentalhk.com</a> (locations, news, team)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE TRIAL -->
+  <section id="trial" class="reveal" style="padding-top:0">
+    <p class="label">The trial</p>
+    <h2 style="margin-top:12px">What the 48-hour trial looks like</h2>
+    <div class="trialgrid">
+      <div class="tstep"><div class="n">1</div>
+        <h3>On the number you publish</h3>
+        <p>The flow connects to your WhatsApp, 9291 1894. Nothing changes on your website, signage, or how your phones ring. One connection covers both branches.</p>
+      </div>
+      <div class="tstep"><div class="n">2</div>
+        <h3>48 hours, with a Sunday in it</h3>
+        <p>Every enquiry gets an instant reply in your voice: your prices, real open slots, Sunday requests offered Monday. Your staff see every thread and can step in at any point.</p>
+      </div>
+      <div class="tstep"><div class="n">3</div>
+        <h3>A counted sheet each morning</h3>
+        <p>Arrived, answered, booked, and how many came in while you were closed. Your numbers, checkable against your own phone. The same sheet this demo produced.</p>
+      </div>
+      <div class="tstep"><div class="n">4</div>
+        <h3>Then you decide</h3>
+        <p>The trial is free and carries no contract. If the sheet does not convince you, it stops, and you keep every booking it made.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST LIMITS -->
+  <section id="notes" class="reveal" style="padding-top:0">
+    <p class="label warn">Honest limits</p>
+    <h2 style="margin-top:12px">What the demo does not prove</h2>
+    <div class="limitgrid">
+      <div class="limit warn"><span class="dot"></span><p><strong>Price ranges are carried at the starting figure.</strong> Their list quotes ranges (cleaning HK$600 to 800, whitening HK$3,000 to 3,500), so demo replies quote HK$600 and HK$3,000. The live build quotes the full published range, and you approve the exact wording at setup.</p></div>
+      <div class="limit"><span class="dot"></span><p><strong>Appointment lengths are setup assumptions.</strong> The site does not publish durations. The demo uses standard lengths (checkup 30 minutes, cleaning 45, whitening 60). The clinic's real lengths are set before any trial starts.</p></div>
+      <div class="limit"><span class="dot"></span><p><strong>Thursday is treated as a normal booking day.</strong> Both branches take Thursdays by appointment only. A flow where every booking is an appointment behaves the same way, but you confirm your Thursday staffing at setup.</p></div>
+      <div class="limit warn"><span class="dot"></span><p><strong>One reply phrased the hours clumsily.</strong> The engine listed the week in a rotated order (“Fri to Sat, Sun closed, Thu to Wed”). The facts were right; the sentence was not. Reply polish is part of the live build.</p></div>
+      <div class="limit warn"><span class="dot"></span><p><strong>Fully Cantonese messages are the known gap.</strong> The engine is English-led. Code-switched messages, the common Hong Kong pattern, book fine today, as the first thread shows. A message written entirely in Cantonese routes to a staff follow-up prompt in the live build rather than a guess, and the trial sheet counts exactly how many arrive.</p></div>
+      <div class="limit"><span class="dot"></span><p><strong>The patients are simulated.</strong> Names, times and messages were written for this run to match the enquiry types the clinic's own site invites. The replies, bookings and counts are the engine's real output, unedited.</p></div>
+    </div>
+  </section>
+
+  <!-- DECISION -->
+  <section id="decision" class="reveal" style="padding-top:0">
+    <div class="decision">
+      <p class="label">Your call</p>
+      <h2 style="margin-top:12px">If the replies meet your standard, the next step is free.</h2>
+      <p>I will run this on your WhatsApp number for 48 hours, free, with a Sunday in it if you want the hardest test. Each morning you get the counted sheet: enquiries in, answered, booked. If the count earns a conversation about keeping it, we have that conversation then. If it does not, it stops, and you keep every booking it made.</p>
+      <p>Reply on WhatsApp to start, and tell me which morning.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold: 0.08}) : null;
+  document.querySelectorAll('.reveal').forEach(function(el){
+    if(io){ io.observe(el); } else { el.classList.add('in'); }
+  });
+
+  /* Replay: threads live in the static HTML; replay re-shows one thread's
+     messages with a staggered ease-out entrance. Day pills stay with their
+     thread group: Saturday pill belongs to tommy+grace, Sunday to emily. */
+  var chat = document.getElementById('weekendchat');
+  var threads = Array.prototype.slice.call(chat.querySelectorAll('.thread'));
+  var pills = Array.prototype.slice.call(chat.querySelectorAll('.daypill'));
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-replay]'));
+
+  function showOnly(which){
+    threads.forEach(function(t){
+      var on = (which === 'all' || t.getAttribute('data-case') === which);
+      t.hidden = !on;
+      t.querySelectorAll('.msg').forEach(function(m){ m.classList.remove('anim'); m.style.animationDelay = ''; });
+    });
+    pills.forEach(function(p, i){
+      if(which === 'all'){ p.hidden = false; }
+      else if(i === 0){ p.hidden = (which === 'emily'); }
+      else { p.hidden = (which !== 'emily'); }
+    });
+  }
+
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var which = btn.getAttribute('data-replay');
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); b.disabled = true; });
+      showOnly(which);
+      var visible = threads.filter(function(t){ return !t.hidden; });
+      var msgs = [];
+      visible.forEach(function(t){ t.querySelectorAll('.msg').forEach(function(m){ msgs.push(m); }); });
+      msgs.forEach(function(m, i){
+        if(reduced){ return; }
+        m.style.animationDelay = (i * 420) + 'ms';
+        void m.offsetWidth;
+        m.classList.add('anim');
+      });
+      setTimeout(function(){ buttons.forEach(function(b){ b.disabled = false; }); }, reduced ? 0 : msgs.length * 420 + 400);
+    });
+  });
+</script>
+</body>
+</html>
